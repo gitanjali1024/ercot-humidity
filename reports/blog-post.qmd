@@ -1,5 +1,5 @@
 ---
-title: "Does humidity make heat drive electricity demand harder? Evidence from ERCOT, 2025"
+title: "Does humidity make temperature drive electricity demand harder? Evidence from ERCOT, 2025"
 format: html
 execute:
   warning: false
@@ -12,18 +12,32 @@ library(tidyverse)
 library(riem)
 ```
 
-## Research question
+### Research question
 
-Does the effect of temperature on ERCOT electricity demand depend on how humid the air is?
-I modeled 5 PM demand on warm days (≥ 65°F) as a function of temperature (continuous),
-dew point (categorical: dry / sticky / muggy), and their interaction.
+Does the effect of temperature on ERCOT electricity demand depend on how humid the air is? It is a well known phenomenon that both extreme cold and extreme heat can increase energy demand, leading to grid emergenecy events and blackouts. I wanted to see how humidity impacted energy demand and therefore grid stress, and whether the impact of temperature changed at different humidities. I wanted to see how this relationship differed between heat induced grid stress and cold induced grid stress.
 
-## Causal assumptions (DAG)
+ERCOT is the grid operator that serves most of Texas, which has a largely isolated grid with limited ability to import power from neighboring regions. That makes accurate demand forecasting critical, because ERCOT must have enough generation ready for peak hours without relying on its neighbors. In Texas, electricity demand peaks in the summer, a trend that is mainly driven by air conditioning. With an increase in record temperatures across the state, this issue is only becoming more important (Auffhammer et. al, 2017). Most demand models treat temperature as the key weather driver, however humidity can increase perceieved temperature and force air conditioners to work ahrder by removing moisture from indoor air. This matters to grid operators and utilities, who forecast load and plan reserves; to regulators and planners, who assess how a growing population and a warming climate will affect peak demand; and to residents, for whom outages during extreme heat are a public health risk. Prior research suggests humidity is an underappreciated driver: Maia-Silva et al. (2020) found that humidity-based measures explained summer electricity demand across the US better than temperature alone, particularly in humid regions, and industry forecasters often use combined temperature-humidity indices. However, less is known about how strongly humidity modifies temperature’s effect, as opposed to adding its own separate effect. When it comes to cold, very little research has been done on how humidity and cold interact to impact demand, though low humidity can decrease the percieved temperature of the air, potentially leading to increased cooling needs.
+
+Maia-Silva, D., Kumar, R., & Nateghi, R. (2020). “The critical role of humidity in modeling summer electricity demand across the United States.” Nature Communications, 11, 1686.
+
+Auffhammer, M., Baylis, P., & Hausman, C. H. (2017). “Climate change is projected to have severe impacts on the frequency and intensity of peak electricity demand across the United States.” PNAS, 114(8), 1886–1891. This one is useful for the “why it matters” framing.
+
+### Data
+
+I will be using 2025 ERCO data from the US Energy Information Administration. https://www.eia.gov/electricity/gridmonitor/dashboard/electric_overview/US48/US48, and I will be using weather data from the Riem R package that contains weather information from airports. https://cran.r-project.org/web/packages/riem/index.html
+
+This data was collected by the electricity balancing authorities that operate the grid, and the Riem data was collected from ASOS airport stations. The riem data is only collected at airports which may not be fully representative of weather across the entire state, but the BA data is likely very accurate as all electrity goes through these balancing authorities and they likely know exactly what is happening. One row in my data represents one hour, and the contains the electricty demand, solar generation, tempeature, and more in that hour.
+
+The response variable I am most interested in is electricity demand in ERCOT territory.
+
+
+### Causal assumptions (DAG)
 
 ```{mermaid}
 flowchart LR
     Season --> Temp[Temperature]
     Season --> Dew[Dew point]
+    Season --> Demand
     Hour[Time of day] --> Temp
     Hour --> Dew
     Hour --> Demand
@@ -31,9 +45,26 @@ flowchart LR
     Dew --> Demand
 
 ```
+Season --\> Temp: This relationship exists because temperature is directly affected by season: in Texas, summer months are warmer on average than winter months 
+Season --\> Demand: This relationship exists because different seasons have different energy requirements: winter has shorter daylight hours meaning more light needed, the holidays may lead to different energy use, etc. 
+Season --\> Dew point: In Texas, summer tends to be more humid and winter more dry due to where the air is coming from. 
+Hour --\> Temp: Time of day heavily affects temperature -- midday is usually the warmest time while night is coolest. 
+Hour --\> Demand: Time of day affects demand because demand is very high during the day when peope are awake, and much lower at night when people are sleeping. 
+Hour --\> Dew point: Dew point is typically highest in the morning and dips later into the day. 
+Temp --\> Demand: Increased temperature leads people to run more AC, creating more elctricity demand. 
+Humidity --\> Demand: Humidity increases both the perceieved temperature, leading to running more AC, and the AC has to use more elctricity to cool.
 
-I assumed that season affects demand only through weather, so including temperature and dew point
-blocks the backdoor paths through season. Time of day is held constant by using only 5 PM data.
+I assumed that season affects demand only through weather, so including temperature and dew point blocks the backdoor paths through season. Time of day is held constant by using only 5 PM data.
+
+### Hypotheses
+My hypothesis is that humidity will increase the effect that temperature has on demand. I predict demand to increase with temperature on warm days (>65 deg), and for demand to increase with temperature more steeply when humidity is high, compared to when it is low. Conversely, I hypothesize that on cold days (<65 deg) demand will decrease as temperature increases, and high humidity will steepen the decrease compared to low humidity. 
+
+H_O: The difference in the rate at which temperature changes with demand between high and low humidity is 0
+
+H_A: The difference in the rate at which temperature changes with demand between high and low humidity is not 0
+
+
+I modeled 5 PM demand on warm days (≥ 65°F) and cold days (<= 65deg F) as a function of temperature and dew point, as well as their interaction.
 
 ## 1. Data
 
@@ -55,22 +86,24 @@ ercot <- read_csv(c("data/EIA930_BALANCE_2025_Jan_Jun.csv",
 ```{r}
 #| label: read-weather
 
-# put texas stations into a list
-stations <- c("IAH", "DFW", "SAT", "AUS")
+# read in texas stations
+iah <- riem_measures("IAH", date_start = "2025-01-01", date_end = "2026-01-01")
+dfw <- riem_measures("DFW", date_start = "2025-01-01", date_end = "2026-01-01")
+sat <- riem_measures("SAT", date_start = "2025-01-01", date_end = "2026-01-01")
+aus <- riem_measures("AUS", date_start = "2025-01-01", date_end = "2026-01-01")
 
-weather <- stations |>
-  map(function(station) riem_measures(station,
-                                date_start = "2025-01-01",
-                                date_end   = "2026-01-01")) |>
-  list_rbind() |>
-  # round observation times up to match EIA's hour-ending timestamps
-  mutate(datetime = ceiling_date(valid, "hour")) |>
+weather_raw <- bind_rows(iah, dfw, sat, aus)
+
+weather <- weather_raw |> 
+    mutate(datetime = ceiling_date(valid, "hour")) |>
   # average within each station and hour
-  summarise(across(c(tmpf, dwpf), \(x) mean(x, na.rm = TRUE)),
-            .by = c(station, datetime)) |>
+  summarise(tmpf = mean(tmpf, na.rm = TRUE),
+          dwpf = mean(dwpf, na.rm = TRUE),
+          .by = c(station, datetime)) |>
   # then average across the four stations
-  summarise(across(c(tmpf, dwpf), \(x) mean(x, na.rm = TRUE)),
-            .by = datetime)
+  summarise(tmpf = mean(tmpf, na.rm = TRUE),
+          dwpf = mean(dwpf, na.rm = TRUE),
+          .by = datetime)
 ```
 
 ### Join and check
@@ -88,24 +121,24 @@ sum(is.na(all_data$tmpf))
 sum(is.na(all_data$dwpf))
 ```
 
-## 2. Analysis sample
+## 2. Warm days analysis sample
 
 Keep hour ending 5 PM Central which is near the daily peak (to control for how time of day impacts demand and temperature), and keep temperature at or above 65°F so the temperature–demand relationship is based solely off of cooling.
 
 ```{r}
 #| label: model-data
-model_data <- all_data |>
+warm_data <- all_data |>
   mutate(local_hour = hour(with_tz(datetime, "America/Chicago"))) |>
   filter(local_hour == 17,
          tmpf >= 65,
          !is.na(dwpf), !is.na(`Demand (MW)`)) |>
   mutate(dew_bin = cut(dwpf,
                        breaks = c(-Inf, 55, 65, Inf),
-                       labels = c("Dry", "Sticky", "Muggy")),
-         tmpf_c  = tmpf - mean(tmpf))
+                       labels = c("Low (<55)", "Medium (55-65)", "High (>65)")),
+         tmpf_65  = tmpf - 65)
 
 # Group sizes and temperature range within each dew point bin
-model_data |>
+warm_data |>
   summarise(n = n(),
             min_temp = min(tmpf),
             max_temp = max(tmpf),
@@ -119,11 +152,13 @@ model_data |>
 
 ```{r}
 #| label: summary-stats
-model_data |>
+all_data |>
+  mutate(local_hour = hour(with_tz(datetime, "America/Chicago"))) |>
+  filter(local_hour == 17) |> 
   select(`Demand (MW)`,
          `Temperature (°F)` = tmpf,
          `Dew point (°F)`   = dwpf) |>
-  pivot_longer(everything(), names_to = "variable") |>
+  pivot_longer(c(`Demand (MW)`, `Temperature (°F)`, `Dew point (°F)`), names_to = "variable", values_to = "value") |>
   summarise(n      = sum(!is.na(value)),
             mean   = mean(value, na.rm = TRUE),
             median = median(value, na.rm = TRUE),
@@ -137,49 +172,69 @@ model_data |>
 
 ```{r}
 #| label: histograms
-ggplot(model_data, aes(x = `Demand (MW)`)) +
+all_data |> 
+  mutate(local_hour = hour(with_tz(datetime, "America/Chicago"))) |>
+  filter(local_hour == 17) |> 
+  ggplot(aes(x = `Demand (MW)`)) +
   geom_histogram(bins = 30, fill = "steelblue", color = "white") +
   scale_x_continuous(labels = scales::label_comma()) +
-  labs(title = "5 PM demand, warm days", y = "Count") +
+  labs(title = "5pm Demand, ERCOT TX", y = "Count") +
   theme_minimal(base_size = 13)
 
-ggplot(model_data, aes(x = tmpf)) +
+all_data |> 
+  mutate(local_hour = hour(with_tz(datetime, "America/Chicago"))) |>
+  filter(local_hour == 17) |> 
+  ggplot(aes(x = tmpf)) +
   geom_histogram(bins = 30, fill = "firebrick", color = "white") +
-  labs(title = "5 PM temperature, warm days", x = "Temperature (°F)", y = "Count") +
+  labs(title = "Average 5 PM temperature, TX", x = "Temperature (°F)", y = "Count") +
+  theme_minimal(base_size = 13)
+
+all_data |> 
+  mutate(local_hour = hour(with_tz(datetime, "America/Chicago"))) |>
+  filter(local_hour == 17) |> 
+  ggplot(aes(x = dwpf)) +
+  geom_histogram(bins = 30, fill = "darkgreen", color = "white") +
+  labs(title = "Average 5 PM dew point, TX", x = "Dew Point", y = "Count") +
   theme_minimal(base_size = 13)
 ```
+
+5pm temperature in Texas (averaged across airport weather stations) is right skewed, with a minimum of 31 deg F and a maximum of 100 deg. The mean falls at 79.3 and the median at 83.2. 
 
 ## 4. Model
 
 ```{r}
 #| label: model
-model <- lm(`Demand (MW)` ~ tmpf_c * dew_bin, data = model_data)
+warm_model_interactive <- lm(`Demand (MW)` ~ tmpf_65 * dew_bin, data = warm_data)
 
-summary(model)
+summary(warm_model_interactive)
 ```
+The model gives us an intercept of 641,939 meaning the demand when temperature is 65 deg and humidity is Low (reference level), demand is predicted to be approx 41,000 MW. The coefficient for dew_binMedium is -960.38, meaning that at 65 deg, demand on a medium humidity day is predicted to be about 960 MW lower compared to a low humidity day while dew_binHigh is 118.93 so demand is predicted to be about 118 MW higher on a high humidity day (at 65 deg). The p-values for both of these coefficients is well above 0.05 (0.45 and 0.94 respectively), so the chance we would get differences this extreme if there were actually no difference in demand between different dew points is quite high. Therefore, we would fail to reject the null hypothesis that humidity affects demand at 65 deg. 
+
+The tmpf_65 coefficient is 968.48 MW, and it represents how much demand increases for every degree of temperature increase, at low humidity. The p-value for this coeffiecnt is well below 0.05, so we would reject the null and conculde that temperature has an effect on demand. The tmpf_65:dew_binMedium is the interactive coefficent that indicates how much the effect of temperature on demand changes at medium humidity. It is 247.08, meaning that demand increases by 247.08 MW more at medium compared to low humidity, so for every degree increase at medium humidity, demand increases by 1,215.56 MW. At high humidity it  is estimated to increase by 291.35 MW more compared to low humidity, or a 1,259.83 increase per degree of temperature. Both of these coefficients have a p-value <0.05, so we would reject the null and conclude that humidity does affect the effect of temperature on demand. 
 
 ### Does the interaction improve the model?
 
 ```{r}
 #| label: interaction-test
-model_no_int <- lm(`Demand (MW)` ~ tmpf_c + dew_bin, data = model_data)
-anova(model_no_int, model)
+warm_model_additive <- lm(`Demand (MW)` ~ tmpf_65 + dew_bin, data = warm_data)
+anova(warm_model_additive, warm_model_interactive)
 ```
 
+The anova comparing the additive and interactive models gives an F statistic of 9.80 and a p-value of 7.57e-05, well below the sinificance threshold of 0.05. If there was no difference in the rate that demand increased with temperature at different humidities, we would observe and F statistic this great only 0.757% of the time, so we would reject the null and conclude that we have evidence to support that humidity affects the effect of temperature on demand. 
 
 ## 5. Fitted model
 
 ```{r}
 #| label: fitted-plot
-pred_grid <- model_data |>
+pred_grid <- warm_data |>
   reframe(tmpf = seq(min(tmpf), max(tmpf), length.out = 100), .by = dew_bin) |>
-  mutate(tmpf_c = tmpf - mean(model_data$tmpf))
+  mutate(tmpf_65 = tmpf - 65)
 
 preds <- pred_grid |>
-  bind_cols(as_tibble(predict(model, newdata = pred_grid, interval = "confidence")))
+  bind_cols(as_tibble(predict(warm_model_interactive, newdata = pred_grid, interval = "confidence")))
 
 ggplot() +
-  geom_point(data = model_data,
+  geom_point(data = warm_data,
              aes(x = tmpf, y = `Demand (MW)`, color = dew_bin),
              alpha = 0.5, size = 1.8) +
   geom_ribbon(data = preds,
@@ -201,4 +256,83 @@ ggplot() +
         plot.title = element_text(face = "bold"),
         panel.grid.minor = element_blank()) +
   guides(color = guide_legend(override.aes = list(alpha = 1, size = 3)))
+```
+
+
+## 6. Cold days (< 65°F)
+
+On cold days, (<65 deg) demand rises as temperature falls due to heating, so I decided to fit a separate model.
+Dew point can never exceed temperature, so the "Muggy" (> 65°F) bin can't exist below 65°F.
+Instead, dew point is split into thirds (terciles) of the cold-day data.
+
+```{r}
+#| label: cold-data
+cold_data <- all_data |>
+  mutate(local_hour = hour(with_tz(datetime, "America/Chicago"))) |>
+  filter(local_hour == 17,
+         tmpf < 65,
+         !is.na(dwpf), !is.na(`Demand (MW)`))
+
+
+cold_data <- cold_data |>
+  mutate(dew_bin = cut(dwpf,
+                       breaks = c(-Inf, 40, 50, Inf),
+                       labels = c("Dry", "Moderate", "Humid")),
+         tmpf_c  = tmpf - mean(tmpf))
+
+cold_data |>
+  summarise(n = n(),
+            min_temp = min(tmpf), max_temp = max(tmpf),
+            min_dew  = min(dwpf), max_dew  = max(dwpf),
+            .by = dew_bin) |>
+  arrange(dew_bin)
+```
+
+```{r}
+#| label: cold-model
+cold_model_interactive <- lm(`Demand (MW)` ~ tmpf_c * dew_bin, data = cold_data)
+
+summary(cold_model_interactive)
+
+cold_model_additive <- lm(`Demand (MW)` ~ tmpf_c + dew_bin, data = cold_data)
+anova(cold_model_additive, cold_model_interactive)
+```
+
+The model gives us an intercept of 52,104.90 meaning the demand when temperature is 0 deg and humidity is Low (reference level), demand is predicted to be 52,104.9 MW. The coefficient for dew_binModerate is 23.58, meaning that at 0 deg, demand on a medium humidity day is predicted to be 23.58 MW lower compared to a low humidity day while dew_binHumid is 882.06 so demand is predicted to be about 118 MW higher on a high humidity day (at 65 deg). The p-values for both of these coefficients is well above 0.05 (0.45 and 0.94 respectively), so the chance we would get differences this extreme if there were actually no difference in demand between different dew points is quite high. Therefore, we would fail to reject the null hypothesis that humidity affects demand at 65 deg. 
+
+The tmpf_65 coefficient is 968.48 MW, and it represents how much demand increases for every degree of temperature increase, at low humidity. The p-value for this coeffiecnt is well below 0.05, so we would reject the null and conculde that temperature has an effect on demand. The tmpf_65:dew_binMedium is the interactive coefficent that indicates how much the effect of temperature on demand changes at medium humidity. It is 247.08, meaning that demand increases by 247.08 MW more at medium compared to low humidity, so for every degree increase at medium humidity, demand increases by 1,215.56 MW. At high humidity it  is estimated to increase by 291.35 MW more compared to low humidity, or a 1,259.83 increase per degree of temperature. Both of these coefficients have a p-value <0.05, so we would reject the null and conclude that humidity does affect the effect of temperature on demand. 
+
+```{r}
+#| label: cold-fitted-plot
+cold_grid <- cold_data |>
+  reframe(tmpf = seq(min(tmpf), max(tmpf), length.out = 100), .by = dew_bin) |>
+  mutate(tmpf_c = tmpf - mean(cold_data$tmpf))
+
+cold_preds <- cold_grid |>
+  bind_cols(as_tibble(predict(cold_model, newdata = cold_grid, interval = "confidence")))
+
+ggplot() +
+  geom_point(data = cold_data,
+             aes(x = tmpf, y = `Demand (MW)`, color = dew_bin),
+             alpha = 0.5, size = 1.8) +
+  geom_ribbon(data = cold_preds,
+              aes(x = tmpf, ymin = lwr, ymax = upr, fill = dew_bin),
+              alpha = 0.15) +
+  geom_line(data = cold_preds,
+            aes(x = tmpf, y = fit, color = dew_bin),
+            linewidth = 1.2) +
+  scale_color_viridis_d(option = "viridis", end = 0.85) +
+  scale_fill_viridis_d(option = "viridis", end = 0.85) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(title = "ERCOT 5 PM demand vs. temperature by dew point, cold days, 2025",
+       subtitle = "Days < 65°F; dew point split into terciles; bands are 95% CIs (not autocorrelation-corrected)",
+       x = "Temperature (°F)",
+       y = "Demand (MW)",
+       color = "Dew point", fill = "Dew point") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "top",
+        plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank()) +
+  guides(color = guide_legend(override.aes = list(alpha = 1, size = 3)))
+```
 ```
