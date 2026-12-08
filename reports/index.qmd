@@ -18,20 +18,22 @@ library(tidyverse)
 
 ## Research question
 
-Does the effect of temperature on ERCOT electricity demand depend on how humid the air is? Both extreme cold and extreme heat increase energy demand, which can lead to grid emergency events and blackouts. I wanted to see how humidity affects energy demand, and therefore grid stress, and whether the effect of temperature changes at different humidities. I also wanted to see how this relationship differs between heat-driven and cold-driven demand.
+Is the relationship between temperature and ERCOT electricity demand different on humid days than on dry days? Both extreme heat and extreme cold are associated with high energy demand, which can lead to grid emergencies and blackouts. I wanted to see how humidity is associated with energy demand, and therefore grid stress, and whether the temperature–demand relationship is stronger or weaker at different humidities. I also wanted to see whether this relationship differs between hot weather, when demand comes mostly from cooling, and cold weather, when it comes mostly from heating.
 
 ERCOT is the grid operator that serves most of Texas, which has a largely isolated grid with limited ability to import power from neighboring regions. That makes accurate demand forecasting critical, because ERCOT must have enough generation ready for peak hours without relying on its neighbors. In Texas, electricity demand peaks in the summer, mainly because of air conditioning, and as record temperatures become more common this issue is only becoming more important (Auffhammer et al., 2017). Most demand models treat temperature as the key weather driver. However, humidity raises the perceived temperature and makes air conditioners work harder, because they must also remove moisture from indoor air. This matters to grid operators and utilities, who forecast load and plan reserves; to regulators and planners, who assess how a growing population and a warming climate will affect peak demand; and to residents, for whom outages during extreme heat are a public health risk.
 
-Prior research suggests humidity is an underappreciated driver: Maia-Silva et al. (2020) found that humidity-based measures explained summer electricity demand across the US better than temperature alone, particularly in humid regions, and industry forecasters often use combined temperature-humidity indices. Less is known about how strongly humidity *modifies* temperature's effect, as opposed to adding its own separate effect. Even less research has looked at how humidity and cold interact, although humidity also changes how cold the air feels and could therefore change heating needs.
+Prior research suggests humidity is an underappreciated driver: Maia-Silva et al. (2020) found that humidity-based measures explained summer electricity demand across the US better than temperature alone, particularly in humid regions, and industry forecasters often use combined temperature-humidity indices. Less is known about whether humidity changes the *strength* of the temperature–demand relationship, as opposed to simply shifting demand up or down. Even less research has looked at how humidity and cold interact, although humidity also changes how cold the air feels and could therefore change heating needs.
 
 ## Data
 
 - **Electricity demand:** hourly demand for the ERCOT balancing authority (EIA code `ERCO`) in 2025, from the U.S. Energy Information Administration's [Hourly Electric Grid Monitor (EIA-930)](https://www.eia.gov/electricity/gridmonitor/dashboard/electric_overview/US48/US48). These data are reported by the balancing authorities that operate the grid, so they should be very accurate.
 - **Weather:** hourly temperature and dew point from ASOS stations at four large Texas airports (Houston IAH, Dallas–Fort Worth DFW, San Antonio SAT, Austin AUS), downloaded with the [`riem`](https://cran.r-project.org/web/packages/riem/index.html) R package. I average the four stations to approximate conditions where most ERCOT load is. Airport readings may not represent weather across the entire state.
 
-One row in the data is one hour. The response variable is ERCOT electricity demand (MW). The raw data are downloaded and cleaned once in `data-prep.R`, and this post reads the already processed files.
+One row in the raw data is one hour. For the analysis I keep one hour per day (the hour ending 5 PM Central, near the daily peak), so each row in the modeling data is one afternoon. The response variable is ERCOT electricity demand (MW); the explanatory variables are temperature (°F) and dew point (°F). Dew point measures how much moisture is in the air: a higher dew point means more humid air. The raw data are downloaded and cleaned once in `data-prep.R`, and this post reads the already processed files.
 
 ## Causal assumptions (DAG)
+
+The diagram shows the causal relationships I theorize between the variables. These are assumptions based on how weather and electricity use work, not something the data can prove.
 
 ```{mermaid}
 flowchart LR
@@ -52,22 +54,22 @@ flowchart LR
 - **Temperature → Demand:** higher temperatures lead people to run more air conditioning.
 - **Dew point → Demand:** humidity raises the perceived temperature, and air conditioners use more electricity to remove moisture.
 
-**Why there is no Season → Demand arrow.** I assume season affects 5 PM demand only through the weather. The main reason demand differs between seasons is heating and cooling, which is captured by temperature and dew point. Other seasonal effects are small at 5 PM. Lighting is the clearest one, because winter evenings are darker, but it is a small share of Texas load next to air conditioning and heating. Holidays fall on only a handful of days. Under this assumption, every path from season to demand runs through temperature or dew point. Both are in the model, so those paths are blocked and season does not need to be added as a control. If the assumption is wrong, part of the temperature and dew point effects would actually be seasonal effects (see Limitations).
+**Why there is no Season → Demand arrow.** I assume season affects 5 PM demand only through the weather. The main reason demand differs between seasons is heating and cooling, which is captured by temperature and dew point. Other seasonal effects are small at 5 PM. Lighting is the clearest one, because winter evenings are darker, but it is a small share of Texas load next to air conditioning and heating. Holidays fall on only a handful of days. Under this assumption, every path from season to demand runs through temperature or dew point. Both are in the model, so those paths are blocked and season does not need to be added as a control. If the assumption is wrong, part of the associations I find for temperature and dew point could actually reflect seasonal differences (see Limitations).
 
 **Adjustments.** Time of day is a common cause of the weather variables and demand, so it opens backdoor paths such as Temperature ← Time of day → Demand. I close these by using only the hour ending 5 PM Central.
 
 ## Hypotheses
 
-I expect humidity to strengthen the effect of temperature on demand.
+In plain language: I expect demand to be more sensitive to temperature on humid days than on dry days.
 
-- **Warm days (≥ 65 °F):** demand increases with temperature, and it increases more steeply when dew point is high.
-- **Cold days (< 65 °F):** demand decreases as temperature rises (less heating), and high dew point makes that decrease steeper.
+- **Warm days (≥ 65 °F):** demand rises as temperature rises, and it rises more steeply when dew point is high.
+- **Cold days (< 65 °F):** demand falls as temperature rises (less heating is needed), and it falls more steeply when dew point is high.
 
-In the model below, the interaction coefficient $\beta_3$ measures how much the temperature slope changes for each 1 °F increase in dew point.
+Formally, in the model below the interaction coefficient $\beta_3$ measures how much the temperature slope changes for each 1 °F increase in dew point. I test this separately for warm and cold days:
 
-$H_0: \beta_3 = 0$ (the effect of temperature on demand does not depend on dew point)
+$H_0: \beta_3 = 0$ (the temperature–demand slope does not depend on dew point)
 
-$H_A: \beta_3 \neq 0$ (the effect of temperature on demand depends on dew point)
+$H_A: \beta_3 \neq 0$ (the temperature–demand slope depends on dew point)
 
 ## 1. Data
 
@@ -84,7 +86,8 @@ all_data <- left_join(ercot, weather, by = join_by(datetime)) |>
 
 # missing values in each column
 all_data |>
-  summarise(across(c(datetime, `Demand (MW)`, tmpf, dwpf), \(x) sum(is.na(x))))
+  summarise(across(c(datetime, `Demand (MW)`, tmpf, dwpf), \(x) sum(is.na(x)))) |>
+  knitr::kable(caption = "Number of missing hourly values in each column")
 
 # one row per day at the hour ending 5 PM Central (near the daily peak)
 five_pm <- all_data |>
@@ -106,7 +109,8 @@ five_pm |>
             sd     = sd(value),
             min    = min(value),
             max    = max(value),
-            .by = variable)
+            .by = variable) |>
+  knitr::kable(digits = 1, caption = "Summary statistics, 5 PM observations")
 ```
 
 ### Distributions
@@ -132,11 +136,65 @@ ggplot(five_pm, aes(x = dwpf)) +
   theme_minimal(base_size = 13)
 ```
 
-The 5 PM temperature, averaged across the four airports, ranges from 31 °F to 100 °F. The mean (79.5 °F) is below the median (83.2 °F), so the distribution is left skewed.
+The 5 PM temperature, averaged across the four airports, ranges from 31 °F to 100 °F. The mean (79.5 °F) is below the median (83.2 °F), so the distribution is left skewed: most afternoons are warm, with a tail of cold days.
 
-## 3. Warm days (≥ 65 °F)
+### Temperature, humidity, and demand
 
-Above 65 °F the temperature–demand relationship is driven by cooling, so I model warm days separately. Temperature and dew point are both centered at their warm-day means, so each main effect is the effect at the *average* value of the other variable.
+Before fitting any model, the scatterplot below shows 5 PM demand against temperature for every day of 2025, colored by dew point.
+
+```{r}
+#| label: eda-scatter
+#| fig-width: 9
+#| fig-height: 5.5
+ggplot(five_pm, aes(x = tmpf, y = `Demand (MW)`, color = dwpf)) +
+  geom_point(alpha = 0.7, size = 1.8) +
+  geom_vline(xintercept = 65, linetype = "dashed", color = "grey40") +
+  annotate("text", x = 65, y = Inf, label = "65 °F", hjust = -0.15, vjust = 1.5, color = "grey30") +
+  scale_color_viridis_c(option = "plasma", end = 0.9) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(title = "ERCOT 5 PM demand vs. temperature, 2025",
+       subtitle = "Each point is one afternoon; color shows dew point",
+       x = "Temperature (°F)", y = "Demand (MW)", color = "Dew point (°F)") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+Demand has a V shape: it is lowest around 60–70 °F and rises on both sides, steeply as afternoons get hotter (cooling) and more gradually as they get colder (heating). Within each side, the relationship looks roughly linear. On the warm side, the humid (yellow) afternoons tend to sit above the dry (purple) ones at the same temperature, and the gap appears to widen at higher temperatures. Dew point and temperature are also clearly related (cold afternoons are dry, hot afternoons are mostly humid).
+
+## 3. Modeling approach
+
+### The model
+
+For each afternoon $i$, I model demand as a linear function of temperature, dew point, and temperature x dew point:
+
+$$
+\text{Demand}_i = \beta_0 + \beta_1 T_i + \beta_2 D_i + \beta_3 (T_i \times D_i) + \varepsilon_i, \qquad \varepsilon_i \sim N(0, \sigma^2)
+$$
+
+where $T_i$ is temperature and $D_i$ is dew point, both centered at their sample means (°F above or below average).
+
+- $\beta_0$ is predicted demand on an afternoon with average temperature and average dew point.
+- $\beta_1$ is the temperature slope (MW per °F) at the average dew point.
+- $\beta_2$ is the dew point slope (MW per °F of dew point) at the average temperature.
+- $\beta_3$ is the interaction: how much the temperature slope changes for every 1 °F increase in dew point. 
+
+I fit this model twice, once for warm afternoons (≥ 65 °F) and once for cold afternoons (< 65 °F).
+
+### Why this model
+
+- **Separate warm and cold models.** The scatterplot has a nonlinear shape, so a single straight line through all the data would average a positive (cooling) slope and a negative (heating) slope into a misleading middle. 65 °F is the standard base temperature used in heating and cooling degree days, the measure utilities use for weather-driven demand. Fitting the two sides separately lets the coefficients differ between heating and cooling conditions.
+- **Linear regression with an interaction.** Within each side, demand looks roughly linear in temperature, and my question is specifically whether the slope changes with humidity. An interaction term creates a model with a single coefficient and a standard hypothesis test.
+- **Centering.** Without centering, $\beta_1$ would be the temperature slope at a dew point of 0 °F, which never happens on a warm day, and could potentially lead to some skew. Centering $\beta_1$ makes the main effects describe a typical afternoon.
+- **One hour per day.** Using only 5 PM removes time-of-day differences (see DAG) and keeps one observation per day, which reduces (but does not remove) dependence between observations.
+
+### Assumptions
+
+Linear regression assumes (1) the relationship is linear, (2) the errors are independent, (3) the errors have constant variance, and (4) the errors are approximately normal. Linearity is supported by the scatterplot, and the other three are checked with residual plots in Section 6. Independence is the assumption most likely to be violated, because weather and demand persist from one day to the next (heat waves and cold snaps). If it is violated, the coefficient estimates are still reasonable, but the standard errors and p-values will be too optimistic. I keep this in mind when interpreting the results.
+
+## 4. Warm days (≥ 65 °F)
+
+Above 65 °F, demand is mostly associated with cooling. Temperature and dew point are both centered at their warm-day means, so each main effect describes the association at the *average* value of the other variable.
 
 ```{r}
 #| label: warm-data
@@ -147,34 +205,37 @@ warm_data <- five_pm |>
 
 warm_data |>
   summarise(n = n(), mean_temp = mean(tmpf), mean_dew = mean(dwpf),
-            min_temp = min(tmpf), max_temp = max(tmpf))
+            min_temp = min(tmpf), max_temp = max(tmpf)) |>
+  knitr::kable(digits = 1, caption = "Warm afternoons (≥ 65 °F)")
 ```
 
-### Model
-
-$$
-\text{Demand} = \beta_0 + \beta_1\,\text{Temp}_c + \beta_2\,\text{Dew}_c + \beta_3\,(\text{Temp}_c \times \text{Dew}_c) + \varepsilon
-$$
+### Model estimates
 
 ```{r}
 #| label: warm-model
 warm_model <- lm(`Demand (MW)` ~ tmpf_c * dwpf_c, data = warm_data)
 summary(warm_model)
+
+# coefficients with 95% confidence intervals
+cbind(summary(warm_model)$coefficients, confint(warm_model)) |>
+  as_tibble(rownames = "term") |>
+  mutate(`Pr(>|t|)` = format.pval(`Pr(>|t|)`, digits = 2)) |>
+  knitr::kable(digits = 1, caption = "Warm-day model: estimates and 95% confidence intervals")
 ```
 
 ### Interpretation
 
-**Intercept.** At the average warm-day temperature (85 °F) and dew point (59.7 °F), predicted 5 PM demand is 64,409 MW.
+**Intercept.** At the average warm-day temperature (85 °F) and dew point (59.7 °F), predicted 5 PM demand is 64,409 MW
 
 **Temperature.** At the average dew point, each additional 1 °F is associated with 1,126 MW more demand (p < 2e-16).
 
 **Dew point.** At the average temperature, each additional 1 °F of dew point is associated with 332 MW more demand (p < 2e-16).
 
-**Interaction (the hypothesis test).** The interaction coefficient is 20 MW per °F per °F: for every 1 °F increase in dew point, the temperature slope becomes 20 MW/°F steeper. With p < 2e-16, we reject the null hypothesis that the effect of temperature on demand does not depend on dew point.
+**Interaction (the hypothesis test).** The interaction coefficient is 20 MW per °F per °F: for every 1 °F increase in dew point, the temperature slope is about 20 MW/°F steeper. The confidence interval does not include zero, and with p < 2e-16 we reject the null hypothesis that the temperature–demand slope does not depend on dew point. Even if autocorrelation makes this p-value too small, the estimate is many standard errors away from zero, so the conclusion is unlikely to change.
 
 ### Temperature slope at low, typical, and high dew point
 
-To make the interaction concrete, the table shows the temperature slope (MW per °F) at the 10th, 50th, and 90th percentiles of warm-day dew point.
+To make the interaction concrete, the table shows the estimated temperature slope (MW per °F), with a 95% confidence interval, at the 10th, 50th, and 90th percentiles of warm-day dew point.
 
 ```{r}
 #| label: slope-helper
@@ -198,21 +259,11 @@ temp_slope_at <- function(model, data, probs = c(0.1, 0.5, 0.9), V = vcov(model)
 ```{r}
 #| label: warm-slopes
 warm_slopes <- temp_slope_at(warm_model, warm_data)
-warm_slopes |> mutate(across(where(is.numeric), \(x) round(x, 1)))
+warm_slopes |>
+  knitr::kable(digits = 1, caption = "Warm days: temperature slope (MW per °F) at three dew points")
 ```
 
-On a dry warm day (dew point 42.9 °F) demand rises by about 786 MW per °F, compared with about 1,348 MW per °F on a humid day (dew point 70.6 °F). Each extra degree of heat adds roughly 70% more demand on a humid day than on a dry one.
-
-### Does the interaction improve the model?
-
-```{r}
-#| label: warm-anova
-warm_model_additive <- lm(`Demand (MW)` ~ tmpf_c + dwpf_c, data = warm_data)
-warm_anova <- anova(warm_model_additive, warm_model)
-warm_anova
-```
-
-The F-test comparing the additive and interaction models gives F = 87.124 with p < 2.2e-16. If the temperature slope were the same at every dew point, we would see an F statistic at least this large less than 2.2e-14 % of the time, so we reject the null hypothesis. (With a single interaction term, this F-test is equivalent to the t-test on $\beta_3$ above.)
+On a dry warm afternoon (dew point 42.9 °F), each additional degree is associated with about 786 MW more demand, compared with about 1,348 MW per °F on a humid afternoon (dew point 70.6 °F). The confidence intervals do not overlap, and each extra degree of heat is associated with roughly 70% more additional demand on a humid afternoon than on a dry one.
 
 ### Fitted model
 
@@ -261,9 +312,9 @@ ggplot() +
 ```
 
 
-## 4. Cold days (< 65 °F)
+## 5. Cold days (< 65 °F)
 
-On cold days demand rises as temperature *falls*, because of heating, so I fit a separate model with the same structure. Temperature and dew point are centered at their cold-day means. There are far fewer cold afternoons than warm ones, so this analysis has less power and should be read as more exploratory.
+On cold afternoons demand rises as temperature *falls*, consistent with heating, so I fit a separate model with the same structure. Temperature and dew point are centered at their cold-day means. There are far fewer cold afternoons than warm ones, so this analysis has less power and should be read as more exploratory.
 
 ```{r}
 #| label: cold-data
@@ -274,7 +325,8 @@ cold_data <- five_pm |>
 
 cold_data |>
   summarise(n = n(), mean_temp = mean(tmpf), mean_dew = mean(dwpf),
-            min_temp = min(tmpf), max_temp = max(tmpf))
+            min_temp = min(tmpf), max_temp = max(tmpf)) |>
+  knitr::kable(digits = 1, caption = "Cold afternoons (< 65 °F)")
 ```
 
 ```{r}
@@ -282,12 +334,15 @@ cold_data |>
 cold_model <- lm(`Demand (MW)` ~ tmpf_c * dwpf_c, data = cold_data)
 summary(cold_model)
 
-cold_model_additive <- lm(`Demand (MW)` ~ tmpf_c + dwpf_c, data = cold_data)
-cold_anova <- anova(cold_model_additive, cold_model)
-cold_anova
+# coefficients with 95% confidence intervals
+cbind(summary(cold_model)$coefficients, confint(cold_model)) |>
+  as_tibble(rownames = "term") |>
+  mutate(`Pr(>|t|)` = format.pval(`Pr(>|t|)`, digits = 2)) |>
+  knitr::kable(digits = 1, caption = "Cold-day model: estimates and 95% confidence intervals")
 
 cold_slopes <- temp_slope_at(cold_model, cold_data)
-cold_slopes |> mutate(across(where(is.numeric), \(x) round(x, 1)))
+cold_slopes |>
+  knitr::kable(digits = 1, caption = "Cold days: temperature slope (MW per °F) at three dew points")
 ```
 
 ### Interpretation
@@ -296,9 +351,9 @@ cold_slopes |> mutate(across(where(is.numeric), \(x) round(x, 1)))
 
 **Temperature.** At the average cold-day dew point, each additional 1 °F is associated with 588 MW less demand (p < 2e-16).
 
-**Dew point.** At the average cold-day temperature, each additional 1 °F of dew point is associated with 43 MW more demand (p = 0.16).
+**Dew point.** At the average cold-day temperature, each additional 1 °F of dew point is associated with 43 MW more demand (p = 0.16). The interval includes zero, so the data are consistent with no association between dew point and demand at the average cold-day temperature.
 
-**Interaction.** The interaction coefficient is 9 MW per °F per °F (p = 0.003), so we reject the null hypothesis. My hypothesis predicted a *negative* interaction (a steeper decline in demand with temperature on humid days); the estimate is positive, opposite to the predicted direction. At the 10th percentile dew point (16.4 °F) the temperature slope is -747 MW/°F, and at the 90th percentile (49.9 °F) it is -438 MW/°F. In other words, demand rises more steeply as it gets colder when the air is dry. The F-test comparing the additive and interaction models gives p = 0.003.
+**Interaction.** The interaction coefficient is 9 MW per °F per °F (p = 0.003), so we reject the null hypothesis. However, my hypothesis predicted a *negative* interaction (a steeper decline in demand with temperature on humid days), and the estimate is positive, opposite to the predicted direction. At the 10th percentile dew point (16.4 °F) the temperature slope is -747 MW/°F, and at the 90th percentile (49.9 °F) it is -438 MW/°F. In other words, demand rises more steeply as it gets colder when the air is dry. Because the cold sample is small and the residuals are likely autocorrelated, this p-value is probably too optimistic, so I treat the cold-day interaction as more exploratory.
 
 ```{r}
 #| label: cold-fitted-plot
@@ -342,9 +397,10 @@ ggplot() +
         panel.grid.minor = element_blank())
 ```
 
-## 5. Checking the autocorrelation assumption
 
-`lm()` assumes the errors are independent, but demand on consecutive days is strongly related (heat waves and cold snaps last several days). If residuals are autocorrelated, the standard errors above are too small and the p-values too optimistic. The autocorrelation function (ACF) of the residuals shows how correlated each day's residual is with the residual 1, 2, 3, … rows earlier. Bars outside the dashed lines indicate significant autocorrelation.
+### Independence
+
+`lm()` assumes the errors are independent, but demand on consecutive days is strongly related (heat waves and cold snaps last several days). If residuals are autocorrelated, the standard errors above are too small and the p-values are too optimistic. The autocorrelation function (ACF) of the residuals shows how correlated each day's residual is with the residual 1, 2, 3, etc. rows earlier. Bars outside the dashed lines indicate significant autocorrelation.
 
 ```{r}
 #| label: acf
@@ -354,15 +410,17 @@ acf(residuals(warm_model), main = "Warm-day model residuals")
 acf(residuals(cold_model), main = "Cold-day model residuals")
 ```
 
-## 6. Conclusion
+For the warm day model the residuals appear significantly autocorrelated. At 1 day the residual is approximately 0.5, and then it drops slightly but it averages around 0.4 with very little flucuation up to 25 days from day 0. Cold days on the other hand are much less autocorrelated -- the ACF shows both positive and negative values, and none of them exceed 0.2. We can assume that the the p-values and confidence intervals for the warm model are likely too optimistic, but the p-values and confidence intervals for the cold model are likely more accurate.
 
-On warm afternoons, humidity makes ERCOT demand more sensitive to temperature, not just higher overall. At the average warm-day dew point (about 60 °F), each additional degree of temperature adds about 1,126 MW of 5 PM demand, and that slope increases by about 20 MW/°F for every 1 °F increase in dew point. On a dry warm afternoon (dew point 43 °F) each extra degree adds about 790 MW, but on a humid afternoon (dew point 71 °F) it adds about 1,350 MW, roughly 70% more. Over a 10 °F warm-up, such as a 90 °F afternoon turning into a 100 °F afternoon, that is about 7,900 MW of extra demand on a dry day versus about 13,500 MW on a humid day. The gap of roughly 5,600 MW is about the output of four large nuclear reactors. The interaction was strongly significant (F = 87.1, p < 2.2e-16). Autocorrelation means the true p-value is larger than reported, but an effect this large and this consistent is unlikely to disappear once it is accounted for.
+## 7. Conclusion
 
-For grid operators, this means a demand forecast that uses temperature alone will tend to underpredict demand on humid hot days and overpredict it on dry ones, and the humid hot days are exactly when the grid is most stressed. Because ERCOT can import little power from its neighbors, an underestimate of a few thousand megawatts can be the difference between a normal afternoon and a conservation appeal or emergency. Including a temperature × humidity interaction, or a combined index like the heat index, should make peak forecasts more accurate. This matters more as Texas warms, since warmer air can hold more moisture.
+On warm afternoons, ERCOT demand is more sensitive to temperature when the air is humid, not just higher overall. At the average warm-day dew point (about 60 °F), each additional degree of temperature is associated with about 1,126 MW more 5 PM demand, and that slope is about 20 MW/°F steeper for every 1 °F increase in dew point. On a dry warm afternoon (dew point 43 °F) each extra degree is associated with about 790 MW more demand, but on a humid afternoon (dew point 71 °F) it is associated with about 1,350 MW more, roughly 70% more. Over a 10 °F warm-up, such as a 90 °F afternoon turning into a 100 °F afternoon, the model predicts about 7,900 MW of extra demand on a dry day versus about 13,500 MW on a humid day. The gap of roughly 5,600 MW is about the output of four large nuclear reactors. The interaction was strongly significant (p < 2e-16). Autocorrelation means the true p-value is larger than reported, but an association this large and this precisely estimated is unlikely to disappear once it is accounted for.
 
-On cold afternoons, the result went against my hypothesis. Demand rises as it gets colder (about 590 MW per degree of cooling at the average dew point), but the increase is steepest when the air is *dry*: about 750 MW per degree at a dew point of 16 °F, compared with about 440 MW per degree at 50 °F. One likely explanation is that dew point is acting partly as a marker of the type of weather system. In Texas, the driest cold days usually come with arctic fronts, which bring wind and sustained cold that pull heat out of buildings quickly, while humid cold days tend to be cloudy, drizzly, and milder. Many Texas homes heat with electric resistance heaters or heat pumps, which use more electricity as it gets colder, so these arctic outbreaks hit demand hardest. This matches the conditions of Winter Storm Uri in 2021, when dry arctic air drove record winter demand. The cold-day results are less certain than the warm-day results: the sample is much smaller, and the interaction's p-value (0.003) may not hold up once autocorrelation is accounted for.
+For grid operators, this suggests that a demand forecast using temperature alone may tend to underpredict demand on humid hot days and overpredict it on dry ones, and humid hot days are often when the grid is most stressed. Because ERCOT can import little power from its neighbors, an underestimate of a few thousand megawatts can be the difference between a normal afternoon and a conservation appeal or emergency. Including a temperature × humidity interaction, or a combined index like the heat index, could make peak forecasts more accurate. This matters more as Texas warms, since warmer air can hold more moisture.
 
-Overall, humidity does not simply add to or subtract from demand. It changes how strongly demand responds to temperature, and it does so in opposite directions in summer and winter. Humid air amplifies the effect of summer heat, while dry air amplifies the effect of winter cold. Extending this analysis to all hours of the day, multiple years, more weather stations, and a time-series model would show whether these patterns hold and how large they are once autocorrelation is handled properly.
+On cold afternoons, the result went against my hypothesis. Demand is higher on colder afternoons (about 590 MW per degree of cooling at the average dew point), but the increase is steepest when the air is *dry*: about 750 MW per degree at a dew point of 16 °F, compared with about 440 MW per degree at 50 °F. One possible explanation is that dew point is acting partly as a marker of the type of weather system, rather than humidity itself driving demand. In Texas, the driest cold days usually come with arctic fronts, which bring wind and sustained cold that pull heat out of buildings quickly, while humid cold days tend to be cloudy, drizzly, and milder. Many Texas homes heat with electric resistance heaters or heat pumps, which use more electricity as it gets colder, so these arctic outbreaks may be associated with the largest increases in demand. This is consistent with the conditions of Winter Storm Uri in 2021, when dry arctic air coincided with record winter demand. My data cannot distinguish these explanations, but they are worth testing with wind speed and multiple winters of data. The cold-day results are less certain than the warm-day results: the sample is much smaller, and the interaction's p-value (0.003) may not hold up once autocorrelation is accounted for.
+
+Overall, humidity is not just associated with higher or lower demand. It is associated with how strongly demand responds to temperature, in opposite directions in summer and winter: humid air is associated with a steeper response to summer heat, while dry air is associated with a steeper response to winter cold. Because these data are observational, these are associations; interpreting them causally relies on the assumptions in the DAG. Extending this analysis to all hours of the day, multiple years, more weather stations, and a time-series model would show whether these patterns hold and how large they are once autocorrelation is handled properly.
 
 ## Limitations
 
@@ -370,7 +428,8 @@ Overall, humidity does not simply add to or subtract from demand. It changes how
 - **Weather is measured at four airports.** Averaging IAH, DFW, SAT, and AUS approximates conditions in major cities, but it misses West Texas, the Rio Grande Valley, and other local variation. A population-weighted average over more stations would be better, or looking at each station individually.
 - **One hour per day.** Using only the hour ending 5 PM controls for time of day, but it gets rid of the other 23 hours and may miss the actual daily peak, which in summer often falls a little later.
 - **No direct season effect.** I assumed season affects demand only through the weather. If lighting, holidays, school calendars, or load growth within 2025 also matter, part of what I attribute to temperature and dew point may actually be a seasonal effect.
-- **Remaining confounding variables.** Cloud cover also affects both temperature and demand (through rooftop solar and lighting) and is not in the model.
+- **Remaining confounding variables.** Cloud cover and wind affect both the weather variables and demand (through rooftop solar, lighting, and heat loss from buildings) and are not in the model.
+- **Linear model.** Within each temperature range I assume straight-line relationships. If demand curves upward at the most extreme temperatures, a linear model will underpredict the highest peaks.
 - **Cold-day sample size.** There are relatively few afternoons below 65 °F, so the cold-day estimates are imprecise and sensitive to a few cold snaps.
 - **One year of data.** Results from 2025 may not generalize to years with different extremes.
 
