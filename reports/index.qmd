@@ -29,11 +29,11 @@ Prior research suggests humidity is an underappreciated driver: Maia-Silva et al
 - **Electricity demand:** hourly demand for the ERCOT balancing authority (EIA code `ERCO`) in 2025, from the U.S. Energy Information Administration's [Hourly Electric Grid Monitor (EIA-930)](https://www.eia.gov/electricity/gridmonitor/dashboard/electric_overview/US48/US48). These data are reported by the balancing authorities that operate the grid, so they should be very accurate.
 - **Weather:** hourly temperature and dew point from ASOS stations at four large Texas airports (Houston IAH, Dallas–Fort Worth DFW, San Antonio SAT, Austin AUS), downloaded with the [`riem`](https://cran.r-project.org/web/packages/riem/index.html) R package. I average the four stations to approximate conditions where most ERCOT load is. Airport readings may not represent weather across the entire state.
 
-One row in the raw data is one hour. For the analysis I keep one hour per day (the hour ending 5 PM Central, near the daily peak), so each row in the modeling data is one afternoon. The response variable is ERCOT electricity demand (MW); the explanatory variables are temperature (°F) and dew point (°F). Dew point measures how much moisture is in the air: a higher dew point means more humid air. The raw data are downloaded and cleaned once in `data-prep.R`, and this post reads the already processed files.
+One row in the raw data is one hour. For the analysis I keep one hour per day (the hour ending 5 PM Central, near the daily peak), so each row in the modeling data is one afternoon. The response variable is ERCOT electricity demand (MW); the explanatory variables are temperature (°F) and dew point (°F). Dew point measures how much moisture is in the air: a higher dew point means more humid air. The raw data are downloaded and cleaned once in `data-prep.R`, and this post reads those already processed files.
 
 ## Causal assumptions (DAG)
 
-The diagram shows the causal relationships I theorize between the variables. These are assumptions based on how weather and electricity use work, not something the data can prove.
+The diagram shows the causal relationships I theorize between the variables. These are assumptions based on how weather and electricity use work, but there are potentially other variables that could impact or counfound the data.
 
 ```{mermaid}
 flowchart LR
@@ -410,7 +410,7 @@ acf(residuals(warm_model), main = "Warm-day model residuals")
 acf(residuals(cold_model), main = "Cold-day model residuals")
 ```
 
-For the warm day model the residuals appear significantly autocorrelated. At 1 day the residual is approximately 0.5, and then it drops slightly but it averages around 0.4 with very little flucuation up to 25 days from day 0. Cold days on the other hand are much less autocorrelated -- the ACF shows both positive and negative values, and none of them exceed 0.2. We can assume that the the p-values and confidence intervals for the warm model are likely too optimistic, but the p-values and confidence intervals for the cold model are likely more accurate.
+For the warm day model the residuals appear significantly autocorrelated. At 1 day the residual is approximately 0.5, and then it drops slightly but it averages around 0.4 with very little flucuation even 25 days from day 0. Cold days on the other hand are much less autocorrelated -- the ACF shows both positive and negative values, and none of them exceed 0.2. We can assume that the the p-values and confidence intervals for the warm model are likely too optimistic, but the p-values and confidence intervals for the cold model are more realistic. 
 
 ## 7. Conclusion
 
