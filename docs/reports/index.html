@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Gitanjali">
+<meta name="dcterms.date" content="2026-12-09">
+
+<title>Does humidity make temperature drive electricity demand harder? Evidence from ERCOT, 2025</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="index_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="index_files/libs/quarto-diagram/mermaid.min.js"></script>
+<script src="index_files/libs/quarto-diagram/mermaid-init.js"></script>
+<link href="index_files/libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#research-question" id="toc-research-question" class="nav-link active" data-scroll-target="#research-question">Research question</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#causal-assumptions-dag" id="toc-causal-assumptions-dag" class="nav-link" data-scroll-target="#causal-assumptions-dag">Causal assumptions (DAG)</a></li>
+  <li><a href="#hypotheses" id="toc-hypotheses" class="nav-link" data-scroll-target="#hypotheses">Hypotheses</a></li>
+  <li><a href="#data-1" id="toc-data-1" class="nav-link" data-scroll-target="#data-1">1. Data</a></li>
+  <li><a href="#exploratory-analysis" id="toc-exploratory-analysis" class="nav-link" data-scroll-target="#exploratory-analysis">2. Exploratory analysis</a>
+  <ul class="collapse">
+  <li><a href="#summary-statistics" id="toc-summary-statistics" class="nav-link" data-scroll-target="#summary-statistics">Summary statistics</a></li>
+  <li><a href="#distributions" id="toc-distributions" class="nav-link" data-scroll-target="#distributions">Distributions</a></li>
+  <li><a href="#temperature-humidity-and-demand" id="toc-temperature-humidity-and-demand" class="nav-link" data-scroll-target="#temperature-humidity-and-demand">Temperature, humidity, and demand</a></li>
+  </ul></li>
+  <li><a href="#modeling-approach" id="toc-modeling-approach" class="nav-link" data-scroll-target="#modeling-approach">3. Modeling approach</a>
+  <ul class="collapse">
+  <li><a href="#the-model" id="toc-the-model" class="nav-link" data-scroll-target="#the-model">The model</a></li>
+  <li><a href="#why-this-model" id="toc-why-this-model" class="nav-link" data-scroll-target="#why-this-model">Why this model</a></li>
+  <li><a href="#assumptions" id="toc-assumptions" class="nav-link" data-scroll-target="#assumptions">Assumptions</a></li>
+  </ul></li>
+  <li><a href="#warm-days-65-f" id="toc-warm-days-65-f" class="nav-link" data-scroll-target="#warm-days-65-f">4. Warm days (≥ 65 °F)</a>
+  <ul class="collapse">
+  <li><a href="#model-estimates" id="toc-model-estimates" class="nav-link" data-scroll-target="#model-estimates">Model estimates</a></li>
+  <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation">Interpretation</a></li>
+  <li><a href="#temperature-slope-at-low-typical-and-high-dew-point" id="toc-temperature-slope-at-low-typical-and-high-dew-point" class="nav-link" data-scroll-target="#temperature-slope-at-low-typical-and-high-dew-point">Temperature slope at low, typical, and high dew point</a></li>
+  <li><a href="#fitted-model" id="toc-fitted-model" class="nav-link" data-scroll-target="#fitted-model">Fitted model</a></li>
+  </ul></li>
+  <li><a href="#cold-days-65-f" id="toc-cold-days-65-f" class="nav-link" data-scroll-target="#cold-days-65-f">5. Cold days (&lt; 65 °F)</a>
+  <ul class="collapse">
+  <li><a href="#interpretation-1" id="toc-interpretation-1" class="nav-link" data-scroll-target="#interpretation-1">Interpretation</a></li>
+  <li><a href="#independence" id="toc-independence" class="nav-link" data-scroll-target="#independence">Independence</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">7. Conclusion</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Does humidity make temperature drive electricity demand harder? Evidence from ERCOT, 2025</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Gitanjali </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 9, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="research-question" class="level2">
+<h2 class="anchored" data-anchor-id="research-question">Research question</h2>
+<p>Is the relationship between temperature and ERCOT electricity demand different on humid days than on dry days? Both extreme heat and extreme cold are associated with high energy demand, which can lead to grid emergencies and blackouts. I wanted to see how humidity is associated with energy demand, and therefore grid stress, and whether the temperature–demand relationship is stronger or weaker at different humidities. I also wanted to see whether this relationship differs between hot weather, when demand comes mostly from cooling, and cold weather, when it comes mostly from heating.</p>
+<p>ERCOT is the grid operator that serves most of Texas, which has a largely isolated grid with limited ability to import power from neighboring regions. That makes accurate demand forecasting critical, because ERCOT must have enough generation ready for peak hours without relying on its neighbors. In Texas, electricity demand peaks in the summer, mainly because of air conditioning, and as record temperatures become more common this issue is only becoming more important (Auffhammer et al., 2017). Most demand models treat temperature as the key weather driver. However, humidity raises the perceived temperature and makes air conditioners work harder, because they must also remove moisture from indoor air. This matters to grid operators and utilities, who forecast load and plan reserves; to regulators and planners, who assess how a growing population and a warming climate will affect peak demand; and to residents, for whom outages during extreme heat are a public health risk.</p>
+<p>Prior research suggests humidity is an underappreciated driver: Maia-Silva et al.&nbsp;(2020) found that humidity-based measures explained summer electricity demand across the US better than temperature alone, particularly in humid regions, and industry forecasters often use combined temperature-humidity indices. Less is known about whether humidity changes the <em>strength</em> of the temperature–demand relationship, as opposed to simply shifting demand up or down. Even less research has looked at how humidity and cold interact, although humidity also changes how cold the air feels and could therefore change heating needs.</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<ul>
+<li><strong>Electricity demand:</strong> hourly demand for the ERCOT balancing authority (EIA code <code>ERCO</code>) in 2025, from the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/gridmonitor/dashboard/electric_overview/US48/US48">Hourly Electric Grid Monitor (EIA-930)</a>. These data are reported by the balancing authorities that operate the grid, so they should be very accurate.</li>
+<li><strong>Weather:</strong> hourly temperature and dew point from ASOS stations at four large Texas airports (Houston IAH, Dallas–Fort Worth DFW, San Antonio SAT, Austin AUS), downloaded with the <a href="https://cran.r-project.org/web/packages/riem/index.html"><code>riem</code></a> R package. I average the four stations to approximate conditions where most ERCOT load is. Airport readings may not represent weather across the entire state.</li>
+</ul>
+<p>One row in the raw data is one hour. For the analysis I keep one hour per day (the hour ending 5 PM Central, near the daily peak), so each row in the modeling data is one afternoon. The response variable is ERCOT electricity demand (MW); the explanatory variables are temperature (°F) and dew point (°F). Dew point measures how much moisture is in the air: a higher dew point means more humid air. The raw data are downloaded and cleaned once in <code>data-prep.R</code>, and this post reads the already processed files.</p>
+</section>
+<section id="causal-assumptions-dag" class="level2">
+<h2 class="anchored" data-anchor-id="causal-assumptions-dag">Causal assumptions (DAG)</h2>
+<p>The diagram shows the causal relationships I theorize between the variables. These are assumptions based on how weather and electricity use work, not something the data can prove.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+    Season --&gt; Temp[Temperature]
+    Season --&gt; Dew[Dew point]
+    Hour[Time of day] --&gt; Temp
+    Hour --&gt; Dew
+    Hour --&gt; Demand
+    Temp --&gt; Demand
+    Dew --&gt; Demand
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Season → Temperature:</strong> in Texas, summer months are warmer on average than winter months.</li>
+<li><strong>Season → Dew point:</strong> in Texas, summer air tends to be more humid and winter air drier, because of where the air masses come from.</li>
+<li><strong>Time of day → Temperature:</strong> midday is usually the warmest time and night the coolest.</li>
+<li><strong>Time of day → Dew point:</strong> dew point is typically highest in the morning and dips later in the day.</li>
+<li><strong>Time of day → Demand:</strong> demand is high during the day when people are awake and lower at night.</li>
+<li><strong>Temperature → Demand:</strong> higher temperatures lead people to run more air conditioning.</li>
+<li><strong>Dew point → Demand:</strong> humidity raises the perceived temperature, and air conditioners use more electricity to remove moisture.</li>
+</ul>
+<p><strong>Why there is no Season → Demand arrow.</strong> I assume season affects 5 PM demand only through the weather. The main reason demand differs between seasons is heating and cooling, which is captured by temperature and dew point. Other seasonal effects are small at 5 PM. Lighting is the clearest one, because winter evenings are darker, but it is a small share of Texas load next to air conditioning and heating. Holidays fall on only a handful of days. Under this assumption, every path from season to demand runs through temperature or dew point. Both are in the model, so those paths are blocked and season does not need to be added as a control. If the assumption is wrong, part of the associations I find for temperature and dew point could actually reflect seasonal differences (see Limitations).</p>
+<p><strong>Adjustments.</strong> Time of day is a common cause of the weather variables and demand, so it opens backdoor paths such as Temperature ← Time of day → Demand. I close these by using only the hour ending 5 PM Central.</p>
+</section>
+<section id="hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="hypotheses">Hypotheses</h2>
+<p>In plain language: I expect demand to be more sensitive to temperature on humid days than on dry days.</p>
+<ul>
+<li><strong>Warm days (≥ 65 °F):</strong> demand rises as temperature rises, and it rises more steeply when dew point is high.</li>
+<li><strong>Cold days (&lt; 65 °F):</strong> demand falls as temperature rises (less heating is needed), and it falls more steeply when dew point is high.</li>
+</ul>
+<p>Formally, in the model below the interaction coefficient <span class="math inline">\(\beta_3\)</span> measures how much the temperature slope changes for each 1 °F increase in dew point. I test this separately for warm and cold days:</p>
+<p><span class="math inline">\(H_0: \beta_3 = 0\)</span> (the temperature–demand slope does not depend on dew point)</p>
+<p><span class="math inline">\(H_A: \beta_3 \neq 0\)</span> (the temperature–demand slope depends on dew point)</p>
+</section>
+<section id="data-1" class="level2">
+<h2 class="anchored" data-anchor-id="data-1">1. Data</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ercot   <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/ercot_demand_2025.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>weather <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/weather_2025.csv"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>all_data <span class="ot">&lt;-</span> <span class="fu">left_join</span>(ercot, weather, <span class="at">by =</span> <span class="fu">join_by</span>(datetime)) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">local_time =</span> <span class="fu">with_tz</span>(datetime, <span class="st">"America/Chicago"</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">local_hour =</span> <span class="fu">hour</span>(local_time)) <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(datetime)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># missing values in each column</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>all_data <span class="sc">|&gt;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(datetime, <span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span>, tmpf, dwpf), \(x) <span class="fu">sum</span>(<span class="fu">is.na</span>(x)))) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Number of missing hourly values in each column"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Number of missing hourly values in each column</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">datetime</th>
+<th style="text-align: right;">Demand (MW)</th>
+<th style="text-align: right;">tmpf</th>
+<th style="text-align: right;">dwpf</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># one row per day at the hour ending 5 PM Central (near the daily peak)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>five_pm <span class="ot">&lt;-</span> all_data <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(local_hour <span class="sc">==</span> <span class="dv">17</span>, <span class="sc">!</span><span class="fu">is.na</span>(tmpf), <span class="sc">!</span><span class="fu">is.na</span>(dwpf), <span class="sc">!</span><span class="fu">is.na</span>(<span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="exploratory-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="exploratory-analysis">2. Exploratory analysis</h2>
+<section id="summary-statistics" class="level3">
+<h3 class="anchored" data-anchor-id="summary-statistics">Summary statistics</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>five_pm <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span>, <span class="st">`</span><span class="at">Temperature (°F)</span><span class="st">`</span> <span class="ot">=</span> tmpf, <span class="st">`</span><span class="at">Dew point (°F)</span><span class="st">`</span> <span class="ot">=</span> dwpf) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="st">"variable"</span>, <span class="at">values_to =</span> <span class="st">"value"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n      =</span> <span class="fu">n</span>(),</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">mean   =</span> <span class="fu">mean</span>(value),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">median =</span> <span class="fu">median</span>(value),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">sd     =</span> <span class="fu">sd</span>(value),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">min    =</span> <span class="fu">min</span>(value),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">max    =</span> <span class="fu">max</span>(value),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> variable) <span class="sc">|&gt;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">caption =</span> <span class="st">"Summary statistics, 5 PM observations"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Summary statistics, 5 PM observations</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">variable</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">median</th>
+<th style="text-align: right;">sd</th>
+<th style="text-align: right;">min</th>
+<th style="text-align: right;">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Demand (MW)</td>
+<td style="text-align: right;">363</td>
+<td style="text-align: right;">63251.0</td>
+<td style="text-align: right;">61493.0</td>
+<td style="text-align: right;">11675.5</td>
+<td style="text-align: right;">44563</td>
+<td style="text-align: right;">83538.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Temperature (°F)</td>
+<td style="text-align: right;">363</td>
+<td style="text-align: right;">79.5</td>
+<td style="text-align: right;">83.2</td>
+<td style="text-align: right;">14.7</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">100.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Dew point (°F)</td>
+<td style="text-align: right;">363</td>
+<td style="text-align: right;">55.1</td>
+<td style="text-align: right;">60.0</td>
+<td style="text-align: right;">15.4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">75.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="distributions" class="level3">
+<h3 class="anchored" data-anchor-id="distributions">Distributions</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(five_pm, <span class="fu">aes</span>(<span class="at">x =</span> <span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span>)) <span class="sc">+</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">30</span>, <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"5 PM demand, ERCOT"</span>, <span class="at">y =</span> <span class="st">"Count"</span>) <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/histograms-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(five_pm, <span class="fu">aes</span>(<span class="at">x =</span> tmpf)) <span class="sc">+</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">30</span>, <span class="at">fill =</span> <span class="st">"firebrick"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Average 5 PM temperature, four Texas airports"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">y =</span> <span class="st">"Count"</span>) <span class="sc">+</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/histograms-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(five_pm, <span class="fu">aes</span>(<span class="at">x =</span> dwpf)) <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">30</span>, <span class="at">fill =</span> <span class="st">"darkgreen"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Average 5 PM dew point, four Texas airports"</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Dew point (°F)"</span>, <span class="at">y =</span> <span class="st">"Count"</span>) <span class="sc">+</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/histograms-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The 5 PM temperature, averaged across the four airports, ranges from 31 °F to 100 °F. The mean (79.5 °F) is below the median (83.2 °F), so the distribution is left skewed: most afternoons are warm, with a tail of cold days.</p>
+</section>
+<section id="temperature-humidity-and-demand" class="level3">
+<h3 class="anchored" data-anchor-id="temperature-humidity-and-demand">Temperature, humidity, and demand</h3>
+<p>Before fitting any model, the scatterplot below shows 5 PM demand against temperature for every day of 2025, colored by dew point.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(five_pm, <span class="fu">aes</span>(<span class="at">x =</span> tmpf, <span class="at">y =</span> <span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span>, <span class="at">color =</span> dwpf)) <span class="sc">+</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>, <span class="at">size =</span> <span class="fl">1.8</span>) <span class="sc">+</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">65</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">65</span>, <span class="at">y =</span> <span class="cn">Inf</span>, <span class="at">label =</span> <span class="st">"65 °F"</span>, <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.15</span>, <span class="at">vjust =</span> <span class="fl">1.5</span>, <span class="at">color =</span> <span class="st">"grey30"</span>) <span class="sc">+</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_viridis_c</span>(<span class="at">option =</span> <span class="st">"plasma"</span>, <span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"ERCOT 5 PM demand vs. temperature, 2025"</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Each point is one afternoon; color shows dew point"</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">y =</span> <span class="st">"Demand (MW)"</span>, <span class="at">color =</span> <span class="st">"Dew point (°F)"</span>) <span class="sc">+</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/eda-scatter-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Demand has a V shape: it is lowest around 60–70 °F and rises on both sides, steeply as afternoons get hotter (cooling) and more gradually as they get colder (heating). Within each side, the relationship looks roughly linear. On the warm side, the humid (yellow) afternoons tend to sit above the dry (purple) ones at the same temperature, and the gap appears to widen at higher temperatures. Dew point and temperature are also clearly related (cold afternoons are dry, hot afternoons are mostly humid).</p>
+</section>
+</section>
+<section id="modeling-approach" class="level2">
+<h2 class="anchored" data-anchor-id="modeling-approach">3. Modeling approach</h2>
+<section id="the-model" class="level3">
+<h3 class="anchored" data-anchor-id="the-model">The model</h3>
+<p>For each afternoon <span class="math inline">\(i\)</span>, I model demand as a linear function of temperature, dew point, and temperature x dew point:</p>
+<p><span class="math display">\[
+\text{Demand}_i = \beta_0 + \beta_1 T_i + \beta_2 D_i + \beta_3 (T_i \times D_i) + \varepsilon_i, \qquad \varepsilon_i \sim N(0, \sigma^2)
+\]</span></p>
+<p>where <span class="math inline">\(T_i\)</span> is temperature and <span class="math inline">\(D_i\)</span> is dew point, both centered at their sample means (°F above or below average).</p>
+<ul>
+<li><span class="math inline">\(\beta_0\)</span> is predicted demand on an afternoon with average temperature and average dew point.</li>
+<li><span class="math inline">\(\beta_1\)</span> is the temperature slope (MW per °F) at the average dew point.</li>
+<li><span class="math inline">\(\beta_2\)</span> is the dew point slope (MW per °F of dew point) at the average temperature.</li>
+<li><span class="math inline">\(\beta_3\)</span> is the interaction: how much the temperature slope changes for every 1 °F increase in dew point.</li>
+</ul>
+<p>I fit this model twice, once for warm afternoons (≥ 65 °F) and once for cold afternoons (&lt; 65 °F).</p>
+</section>
+<section id="why-this-model" class="level3">
+<h3 class="anchored" data-anchor-id="why-this-model">Why this model</h3>
+<ul>
+<li><strong>Separate warm and cold models.</strong> The scatterplot has a nonlinear shape, so a single straight line through all the data would average a positive (cooling) slope and a negative (heating) slope into a misleading middle. 65 °F is the standard base temperature used in heating and cooling degree days, the measure utilities use for weather-driven demand. Fitting the two sides separately lets the coefficients differ between heating and cooling conditions.</li>
+<li><strong>Linear regression with an interaction.</strong> Within each side, demand looks roughly linear in temperature, and my question is specifically whether the slope changes with humidity. An interaction term creates a model with a single coefficient and a standard hypothesis test.</li>
+<li><strong>Centering.</strong> Without centering, <span class="math inline">\(\beta_1\)</span> would be the temperature slope at a dew point of 0 °F, which never happens on a warm day, and could potentially lead to some skew. Centering <span class="math inline">\(\beta_1\)</span> makes the main effects describe a typical afternoon.</li>
+<li><strong>One hour per day.</strong> Using only 5 PM removes time-of-day differences (see DAG) and keeps one observation per day, which reduces (but does not remove) dependence between observations.</li>
+</ul>
+</section>
+<section id="assumptions" class="level3">
+<h3 class="anchored" data-anchor-id="assumptions">Assumptions</h3>
+<p>Linear regression assumes (1) the relationship is linear, (2) the errors are independent, (3) the errors have constant variance, and (4) the errors are approximately normal. Linearity is supported by the scatterplot, and the other three are checked with residual plots in Section 6. Independence is the assumption most likely to be violated, because weather and demand persist from one day to the next (heat waves and cold snaps). If it is violated, the coefficient estimates are still reasonable, but the standard errors and p-values will be too optimistic. I keep this in mind when interpreting the results.</p>
+</section>
+</section>
+<section id="warm-days-65-f" class="level2">
+<h2 class="anchored" data-anchor-id="warm-days-65-f">4. Warm days (≥ 65 °F)</h2>
+<p>Above 65 °F, demand is mostly associated with cooling. Temperature and dew point are both centered at their warm-day means, so each main effect describes the association at the <em>average</em> value of the other variable.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>warm_data <span class="ot">&lt;-</span> five_pm <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(tmpf <span class="sc">&gt;=</span> <span class="dv">65</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tmpf_c =</span> tmpf <span class="sc">-</span> <span class="fu">mean</span>(tmpf),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">dwpf_c =</span> dwpf <span class="sc">-</span> <span class="fu">mean</span>(dwpf))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>warm_data <span class="sc">|&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean_temp =</span> <span class="fu">mean</span>(tmpf), <span class="at">mean_dew =</span> <span class="fu">mean</span>(dwpf),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">min_temp =</span> <span class="fu">min</span>(tmpf), <span class="at">max_temp =</span> <span class="fu">max</span>(tmpf)) <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">caption =</span> <span class="st">"Warm afternoons (≥ 65 °F)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Warm afternoons (≥ 65 °F)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">mean_temp</th>
+<th style="text-align: right;">mean_dew</th>
+<th style="text-align: right;">min_temp</th>
+<th style="text-align: right;">max_temp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">59.7</td>
+<td style="text-align: right;">65.8</td>
+<td style="text-align: right;">100.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<section id="model-estimates" class="level3">
+<h3 class="anchored" data-anchor-id="model-estimates">Model estimates</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>warm_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span> <span class="sc">~</span> tmpf_c <span class="sc">*</span> dwpf_c, <span class="at">data =</span> warm_data)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(warm_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = `Demand (MW)` ~ tmpf_c * dwpf_c, data = warm_data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-9705.9 -2260.6  -119.5  2550.2  9368.5 
+
+Coefficients:
+               Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)   64409.447    229.833 280.245   &lt;2e-16 ***
+tmpf_c         1126.273     28.773  39.144   &lt;2e-16 ***
+dwpf_c          322.302     24.978  12.904   &lt;2e-16 ***
+tmpf_c:dwpf_c    20.334      2.179   9.334   &lt;2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3459 on 296 degrees of freedom
+Multiple R-squared:  0.9084,    Adjusted R-squared:  0.9074 
+F-statistic: 978.1 on 3 and 296 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># coefficients with 95% confidence intervals</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="fu">summary</span>(warm_model)<span class="sc">$</span>coefficients, <span class="fu">confint</span>(warm_model)) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>(<span class="at">rownames =</span> <span class="st">"term"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Pr(&gt;|t|)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format.pval</span>(<span class="st">`</span><span class="at">Pr(&gt;|t|)</span><span class="st">`</span>, <span class="at">digits =</span> <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">caption =</span> <span class="st">"Warm-day model: estimates and 95% confidence intervals"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Warm-day model: estimates and 95% confidence intervals</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 10%">
+<col style="width: 24%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Std. Error</th>
+<th style="text-align: right;">t value</th>
+<th style="text-align: left;">Pr(&gt;|t|)</th>
+<th style="text-align: right;">2.5 %</th>
+<th style="text-align: right;">97.5 %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">64409.4</td>
+<td style="text-align: right;">229.8</td>
+<td style="text-align: right;">280.2</td>
+<td style="text-align: left;">&lt;2e-16</td>
+<td style="text-align: right;">63957.1</td>
+<td style="text-align: right;">64861.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tmpf_c</td>
+<td style="text-align: right;">1126.3</td>
+<td style="text-align: right;">28.8</td>
+<td style="text-align: right;">39.1</td>
+<td style="text-align: left;">&lt;2e-16</td>
+<td style="text-align: right;">1069.6</td>
+<td style="text-align: right;">1182.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dwpf_c</td>
+<td style="text-align: right;">322.3</td>
+<td style="text-align: right;">25.0</td>
+<td style="text-align: right;">12.9</td>
+<td style="text-align: left;">&lt;2e-16</td>
+<td style="text-align: right;">273.1</td>
+<td style="text-align: right;">371.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tmpf_c:dwpf_c</td>
+<td style="text-align: right;">20.3</td>
+<td style="text-align: right;">2.2</td>
+<td style="text-align: right;">9.3</td>
+<td style="text-align: left;">&lt;2e-16</td>
+<td style="text-align: right;">16.0</td>
+<td style="text-align: right;">24.6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="interpretation" class="level3">
+<h3 class="anchored" data-anchor-id="interpretation">Interpretation</h3>
+<p><strong>Intercept.</strong> At the average warm-day temperature (85 °F) and dew point (59.7 °F), predicted 5 PM demand is 64,409 MW</p>
+<p><strong>Temperature.</strong> At the average dew point, each additional 1 °F is associated with 1,126 MW more demand (p &lt; 2e-16).</p>
+<p><strong>Dew point.</strong> At the average temperature, each additional 1 °F of dew point is associated with 332 MW more demand (p &lt; 2e-16).</p>
+<p><strong>Interaction (the hypothesis test).</strong> The interaction coefficient is 20 MW per °F per °F: for every 1 °F increase in dew point, the temperature slope is about 20 MW/°F steeper. The confidence interval does not include zero, and with p &lt; 2e-16 we reject the null hypothesis that the temperature–demand slope does not depend on dew point. Even if autocorrelation makes this p-value too small, the estimate is many standard errors away from zero, so the conclusion is unlikely to change.</p>
+</section>
+<section id="temperature-slope-at-low-typical-and-high-dew-point" class="level3">
+<h3 class="anchored" data-anchor-id="temperature-slope-at-low-typical-and-high-dew-point">Temperature slope at low, typical, and high dew point</h3>
+<p>To make the interaction concrete, the table shows the estimated temperature slope (MW per °F), with a 95% confidence interval, at the 10th, 50th, and 90th percentiles of warm-day dew point.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Slope of demand with respect to temperature at a given dew point:</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   b1 + b3 * (dew - mean dew), with its standard error from the covariance matrix</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>temp_slope_at <span class="ot">&lt;-</span> <span class="cf">function</span>(model, data, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>), <span class="at">V =</span> <span class="fu">vcov</span>(model)) {</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">coef</span>(model)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">percentile =</span> <span class="fu">paste0</span>(probs <span class="sc">*</span> <span class="dv">100</span>, <span class="st">"th"</span>),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">dew_point  =</span> <span class="fu">quantile</span>(data<span class="sc">$</span>dwpf, probs, <span class="at">names =</span> <span class="cn">FALSE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">d     =</span> dew_point <span class="sc">-</span> <span class="fu">mean</span>(data<span class="sc">$</span>dwpf),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">slope =</span> b[<span class="st">"tmpf_c"</span>] <span class="sc">+</span> b[<span class="st">"tmpf_c:dwpf_c"</span>] <span class="sc">*</span> d,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">se    =</span> <span class="fu">sqrt</span>(V[<span class="st">"tmpf_c"</span>, <span class="st">"tmpf_c"</span>] <span class="sc">+</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>                        d<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> V[<span class="st">"tmpf_c:dwpf_c"</span>, <span class="st">"tmpf_c:dwpf_c"</span>] <span class="sc">+</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>                        <span class="dv">2</span> <span class="sc">*</span> d <span class="sc">*</span> V[<span class="st">"tmpf_c"</span>, <span class="st">"tmpf_c:dwpf_c"</span>]),</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">lower =</span> slope <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se,</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">upper =</span> slope <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">|&gt;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(<span class="sc">-</span>d)</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>warm_slopes <span class="ot">&lt;-</span> <span class="fu">temp_slope_at</span>(warm_model, warm_data)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>warm_slopes <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">caption =</span> <span class="st">"Warm days: temperature slope (MW per °F) at three dew points"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Warm days: temperature slope (MW per °F) at three dew points</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">percentile</th>
+<th style="text-align: right;">dew_point</th>
+<th style="text-align: right;">slope</th>
+<th style="text-align: right;">se</th>
+<th style="text-align: right;">lower</th>
+<th style="text-align: right;">upper</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">10th</td>
+<td style="text-align: right;">42.9</td>
+<td style="text-align: right;">786.5</td>
+<td style="text-align: right;">45.1</td>
+<td style="text-align: right;">698.1</td>
+<td style="text-align: right;">874.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50th</td>
+<td style="text-align: right;">62.8</td>
+<td style="text-align: right;">1189.1</td>
+<td style="text-align: right;">29.9</td>
+<td style="text-align: right;">1130.4</td>
+<td style="text-align: right;">1247.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">90th</td>
+<td style="text-align: right;">70.6</td>
+<td style="text-align: right;">1348.4</td>
+<td style="text-align: right;">38.4</td>
+<td style="text-align: right;">1273.1</td>
+<td style="text-align: right;">1423.6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>On a dry warm afternoon (dew point 42.9 °F), each additional degree is associated with about 786 MW more demand, compared with about 1,348 MW per °F on a humid afternoon (dew point 70.6 °F). The confidence intervals do not overlap, and each extra degree of heat is associated with roughly 70% more additional demand on a humid afternoon than on a dry one.</p>
+</section>
+<section id="fitted-model" class="level3">
+<h3 class="anchored" data-anchor-id="fitted-model">Fitted model</h3>
+<p>The lines show predicted demand at the 10th, 50th, and 90th percentile dew points. Each line starts at the temperature equal to its dew point, because dew point can never be higher than temperature.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fitted lines at the 10th, 50th and 90th percentile dew points</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>warm_dews <span class="ot">&lt;-</span> <span class="fu">quantile</span>(warm_data<span class="sc">$</span>dwpf, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>warm_grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">tmpf =</span> <span class="fu">seq</span>(<span class="fu">min</span>(warm_data<span class="sc">$</span>tmpf), <span class="fu">max</span>(warm_data<span class="sc">$</span>tmpf), <span class="at">length.out =</span> <span class="dv">100</span>),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                         <span class="at">dwpf =</span> warm_dews) <span class="sc">|&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(tmpf <span class="sc">&gt;=</span> dwpf) <span class="sc">|&gt;</span>  <span class="co"># dew point can't be higher than temperature</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># must match how tmpf_c and dwpf_c were made in warm_data</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tmpf_c =</span> tmpf <span class="sc">-</span> <span class="fu">mean</span>(warm_data<span class="sc">$</span>tmpf),</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">dwpf_c =</span> dwpf <span class="sc">-</span> <span class="fu">mean</span>(warm_data<span class="sc">$</span>dwpf),</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">dew_label =</span> <span class="fu">factor</span>(<span class="fu">round</span>(dwpf)))</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>warm_preds <span class="ot">&lt;-</span> warm_grid <span class="sc">|&gt;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">as_tibble</span>(<span class="fu">predict</span>(warm_model, <span class="at">newdata =</span> warm_grid, <span class="at">interval =</span> <span class="st">"confidence"</span>)))</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> warm_data,</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>             <span class="fu">aes</span>(<span class="at">x =</span> tmpf, <span class="at">y =</span> <span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span>, <span class="at">color =</span> dwpf),</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>             <span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">size =</span> <span class="fl">1.8</span>) <span class="sc">+</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="at">data =</span> warm_preds,</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>              <span class="fu">aes</span>(<span class="at">x =</span> tmpf, <span class="at">ymin =</span> lwr, <span class="at">ymax =</span> upr, <span class="at">group =</span> dew_label),</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>              <span class="at">fill =</span> <span class="st">"grey40"</span>, <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> warm_preds,</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">x =</span> tmpf, <span class="at">y =</span> fit, <span class="at">linetype =</span> dew_label),</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>            <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_viridis_c</span>(<span class="at">option =</span> <span class="st">"plasma"</span>, <span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"dashed"</span>, <span class="st">"solid"</span>)) <span class="sc">+</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"ERCOT 5 PM demand vs. temperature, warm days, 2025"</span>,</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Lines: fitted demand at the 10th, 50th and 90th percentile dew points</span><span class="sc">\n</span><span class="st">Bands: 95% CIs (not autocorrelation-corrected)"</span>,</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Temperature (°F)"</span>,</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Demand (MW)"</span>,</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">color =</span> <span class="st">"Dew point (°F)"</span>,</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>       <span class="at">linetype =</span> <span class="st">"Fitted at dew point (°F)"</span>) <span class="sc">+</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>        <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/warm-fitted-plot-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="cold-days-65-f" class="level2">
+<h2 class="anchored" data-anchor-id="cold-days-65-f">5. Cold days (&lt; 65 °F)</h2>
+<p>On cold afternoons demand rises as temperature <em>falls</em>, consistent with heating, so I fit a separate model with the same structure. Temperature and dew point are centered at their cold-day means. There are far fewer cold afternoons than warm ones, so this analysis has less power and should be read as more exploratory.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cold_data <span class="ot">&lt;-</span> five_pm <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(tmpf <span class="sc">&lt;</span> <span class="dv">65</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tmpf_c =</span> tmpf <span class="sc">-</span> <span class="fu">mean</span>(tmpf),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">dwpf_c =</span> dwpf <span class="sc">-</span> <span class="fu">mean</span>(dwpf))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>cold_data <span class="sc">|&gt;</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean_temp =</span> <span class="fu">mean</span>(tmpf), <span class="at">mean_dew =</span> <span class="fu">mean</span>(dwpf),</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">min_temp =</span> <span class="fu">min</span>(tmpf), <span class="at">max_temp =</span> <span class="fu">max</span>(tmpf)) <span class="sc">|&gt;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">caption =</span> <span class="st">"Cold afternoons (&lt; 65 °F)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Cold afternoons (&lt; 65 °F)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">mean_temp</th>
+<th style="text-align: right;">mean_dew</th>
+<th style="text-align: right;">min_temp</th>
+<th style="text-align: right;">max_temp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">53.1</td>
+<td style="text-align: right;">33.3</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">64.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>cold_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span> <span class="sc">~</span> tmpf_c <span class="sc">*</span> dwpf_c, <span class="at">data =</span> cold_data)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(cold_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = `Demand (MW)` ~ tmpf_c * dwpf_c, data = cold_data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-5235.6 -1421.7  -366.2   855.8  5865.0 
+
+Coefficients:
+               Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)   52063.660    372.426 139.796  &lt; 2e-16 ***
+tmpf_c         -588.121     50.217 -11.712  &lt; 2e-16 ***
+dwpf_c           42.613     30.279   1.407  0.16457    
+tmpf_c:dwpf_c     9.369      3.060   3.062  0.00331 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2492 on 59 degrees of freedom
+Multiple R-squared:  0.8318,    Adjusted R-squared:  0.8233 
+F-statistic: 97.27 on 3 and 59 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># coefficients with 95% confidence intervals</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="fu">summary</span>(cold_model)<span class="sc">$</span>coefficients, <span class="fu">confint</span>(cold_model)) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>(<span class="at">rownames =</span> <span class="st">"term"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Pr(&gt;|t|)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format.pval</span>(<span class="st">`</span><span class="at">Pr(&gt;|t|)</span><span class="st">`</span>, <span class="at">digits =</span> <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">caption =</span> <span class="st">"Cold-day model: estimates and 95% confidence intervals"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Cold-day model: estimates and 95% confidence intervals</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 10%">
+<col style="width: 24%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Std. Error</th>
+<th style="text-align: right;">t value</th>
+<th style="text-align: left;">Pr(&gt;|t|)</th>
+<th style="text-align: right;">2.5 %</th>
+<th style="text-align: right;">97.5 %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">52063.7</td>
+<td style="text-align: right;">372.4</td>
+<td style="text-align: right;">139.8</td>
+<td style="text-align: left;">&lt;2e-16</td>
+<td style="text-align: right;">51318.4</td>
+<td style="text-align: right;">52808.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tmpf_c</td>
+<td style="text-align: right;">-588.1</td>
+<td style="text-align: right;">50.2</td>
+<td style="text-align: right;">-11.7</td>
+<td style="text-align: left;">&lt;2e-16</td>
+<td style="text-align: right;">-688.6</td>
+<td style="text-align: right;">-487.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dwpf_c</td>
+<td style="text-align: right;">42.6</td>
+<td style="text-align: right;">30.3</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: left;">0.1646</td>
+<td style="text-align: right;">-18.0</td>
+<td style="text-align: right;">103.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tmpf_c:dwpf_c</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">3.1</td>
+<td style="text-align: right;">3.1</td>
+<td style="text-align: left;">0.0033</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">15.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>cold_slopes <span class="ot">&lt;-</span> <span class="fu">temp_slope_at</span>(cold_model, cold_data)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>cold_slopes <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">caption =</span> <span class="st">"Cold days: temperature slope (MW per °F) at three dew points"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Cold days: temperature slope (MW per °F) at three dew points</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">percentile</th>
+<th style="text-align: right;">dew_point</th>
+<th style="text-align: right;">slope</th>
+<th style="text-align: right;">se</th>
+<th style="text-align: right;">lower</th>
+<th style="text-align: right;">upper</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">10th</td>
+<td style="text-align: right;">16.4</td>
+<td style="text-align: right;">-747.3</td>
+<td style="text-align: right;">54.2</td>
+<td style="text-align: right;">-853.6</td>
+<td style="text-align: right;">-641.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50th</td>
+<td style="text-align: right;">32.8</td>
+<td style="text-align: right;">-593.6</td>
+<td style="text-align: right;">49.5</td>
+<td style="text-align: right;">-690.6</td>
+<td style="text-align: right;">-496.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">90th</td>
+<td style="text-align: right;">49.9</td>
+<td style="text-align: right;">-433.1</td>
+<td style="text-align: right;">85.5</td>
+<td style="text-align: right;">-600.6</td>
+<td style="text-align: right;">-265.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<section id="interpretation-1" class="level3">
+<h3 class="anchored" data-anchor-id="interpretation-1">Interpretation</h3>
+<p><strong>Intercept.</strong> At the average cold-day temperature (53.1 °F) and dew point (33.3 °F), predicted 5 PM demand is 52,064 MW.</p>
+<p><strong>Temperature.</strong> At the average cold-day dew point, each additional 1 °F is associated with 588 MW less demand (p &lt; 2e-16).</p>
+<p><strong>Dew point.</strong> At the average cold-day temperature, each additional 1 °F of dew point is associated with 43 MW more demand (p = 0.16). The interval includes zero, so the data are consistent with no association between dew point and demand at the average cold-day temperature.</p>
+<p><strong>Interaction.</strong> The interaction coefficient is 9 MW per °F per °F (p = 0.003), so we reject the null hypothesis. However, my hypothesis predicted a <em>negative</em> interaction (a steeper decline in demand with temperature on humid days), and the estimate is positive, opposite to the predicted direction. At the 10th percentile dew point (16.4 °F) the temperature slope is -747 MW/°F, and at the 90th percentile (49.9 °F) it is -438 MW/°F. In other words, demand rises more steeply as it gets colder when the air is dry. Because the cold sample is small and the residuals are likely autocorrelated, this p-value is probably too optimistic, so I treat the cold-day interaction as more exploratory.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fitted lines at the 10th, 50th and 90th percentile dew points</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>cold_dews <span class="ot">&lt;-</span> <span class="fu">quantile</span>(cold_data<span class="sc">$</span>dwpf, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>cold_grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">tmpf =</span> <span class="fu">seq</span>(<span class="fu">min</span>(cold_data<span class="sc">$</span>tmpf), <span class="fu">max</span>(cold_data<span class="sc">$</span>tmpf), <span class="at">length.out =</span> <span class="dv">100</span>),</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>                         <span class="at">dwpf =</span> cold_dews) <span class="sc">|&gt;</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(tmpf <span class="sc">&gt;=</span> dwpf) <span class="sc">|&gt;</span>  <span class="co"># dew point can't be higher than temperature</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># must match how tmpf_c and dwpf_c were made in cold_data</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tmpf_c =</span> tmpf <span class="sc">-</span> <span class="fu">mean</span>(cold_data<span class="sc">$</span>tmpf),</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">dwpf_c =</span> dwpf <span class="sc">-</span> <span class="fu">mean</span>(cold_data<span class="sc">$</span>dwpf),</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">dew_label =</span> <span class="fu">factor</span>(<span class="fu">round</span>(dwpf)))</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>cold_preds <span class="ot">&lt;-</span> cold_grid <span class="sc">|&gt;</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">as_tibble</span>(<span class="fu">predict</span>(cold_model, <span class="at">newdata =</span> cold_grid, <span class="at">interval =</span> <span class="st">"confidence"</span>)))</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> cold_data,</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>             <span class="fu">aes</span>(<span class="at">x =</span> tmpf, <span class="at">y =</span> <span class="st">`</span><span class="at">Demand (MW)</span><span class="st">`</span>, <span class="at">color =</span> dwpf),</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>             <span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">size =</span> <span class="fl">1.8</span>) <span class="sc">+</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="at">data =</span> cold_preds,</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>              <span class="fu">aes</span>(<span class="at">x =</span> tmpf, <span class="at">ymin =</span> lwr, <span class="at">ymax =</span> upr, <span class="at">group =</span> dew_label),</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>              <span class="at">fill =</span> <span class="st">"grey40"</span>, <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> cold_preds,</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">x =</span> tmpf, <span class="at">y =</span> fit, <span class="at">linetype =</span> dew_label),</span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>            <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_viridis_c</span>(<span class="at">option =</span> <span class="st">"viridis"</span>, <span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"dashed"</span>, <span class="st">"solid"</span>)) <span class="sc">+</span></span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"ERCOT 5 PM demand vs. temperature, cold days, 2025"</span>,</span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Lines: fitted demand at the 10th, 50th and 90th percentile dew points</span><span class="sc">\n</span><span class="st">Bands: 95% CIs (not autocorrelation-corrected)"</span>,</span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Temperature (°F)"</span>,</span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Demand (MW)"</span>,</span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">color =</span> <span class="st">"Dew point (°F)"</span>,</span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>       <span class="at">linetype =</span> <span class="st">"Fitted at dew point (°F)"</span>) <span class="sc">+</span></span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a>        <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cold-fitted-plot-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="independence" class="level3">
+<h3 class="anchored" data-anchor-id="independence">Independence</h3>
+<p><code>lm()</code> assumes the errors are independent, but demand on consecutive days is strongly related (heat waves and cold snaps last several days). If residuals are autocorrelated, the standard errors above are too small and the p-values are too optimistic. The autocorrelation function (ACF) of the residuals shows how correlated each day’s residual is with the residual 1, 2, 3, etc. rows earlier. Bars outside the dashed lines indicate significant autocorrelation.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">residuals</span>(warm_model), <span class="at">main =</span> <span class="st">"Warm-day model residuals"</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">residuals</span>(cold_model), <span class="at">main =</span> <span class="st">"Cold-day model residuals"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/acf-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>For the warm day model the residuals appear significantly autocorrelated. At 1 day the residual is approximately 0.5, and then it drops slightly but it averages around 0.4 with very little flucuation up to 25 days from day 0. Cold days on the other hand are much less autocorrelated – the ACF shows both positive and negative values, and none of them exceed 0.2. We can assume that the the p-values and confidence intervals for the warm model are likely too optimistic, but the p-values and confidence intervals for the cold model are likely more accurate.</p>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">7. Conclusion</h2>
+<p>On warm afternoons, ERCOT demand is more sensitive to temperature when the air is humid, not just higher overall. At the average warm-day dew point (about 60 °F), each additional degree of temperature is associated with about 1,126 MW more 5 PM demand, and that slope is about 20 MW/°F steeper for every 1 °F increase in dew point. On a dry warm afternoon (dew point 43 °F) each extra degree is associated with about 790 MW more demand, but on a humid afternoon (dew point 71 °F) it is associated with about 1,350 MW more, roughly 70% more. Over a 10 °F warm-up, such as a 90 °F afternoon turning into a 100 °F afternoon, the model predicts about 7,900 MW of extra demand on a dry day versus about 13,500 MW on a humid day. The gap of roughly 5,600 MW is about the output of four large nuclear reactors. The interaction was strongly significant (p &lt; 2e-16). Autocorrelation means the true p-value is larger than reported, but an association this large and this precisely estimated is unlikely to disappear once it is accounted for.</p>
+<p>For grid operators, this suggests that a demand forecast using temperature alone may tend to underpredict demand on humid hot days and overpredict it on dry ones, and humid hot days are often when the grid is most stressed. Because ERCOT can import little power from its neighbors, an underestimate of a few thousand megawatts can be the difference between a normal afternoon and a conservation appeal or emergency. Including a temperature × humidity interaction, or a combined index like the heat index, could make peak forecasts more accurate. This matters more as Texas warms, since warmer air can hold more moisture.</p>
+<p>On cold afternoons, the result went against my hypothesis. Demand is higher on colder afternoons (about 590 MW per degree of cooling at the average dew point), but the increase is steepest when the air is <em>dry</em>: about 750 MW per degree at a dew point of 16 °F, compared with about 440 MW per degree at 50 °F. One possible explanation is that dew point is acting partly as a marker of the type of weather system, rather than humidity itself driving demand. In Texas, the driest cold days usually come with arctic fronts, which bring wind and sustained cold that pull heat out of buildings quickly, while humid cold days tend to be cloudy, drizzly, and milder. Many Texas homes heat with electric resistance heaters or heat pumps, which use more electricity as it gets colder, so these arctic outbreaks may be associated with the largest increases in demand. This is consistent with the conditions of Winter Storm Uri in 2021, when dry arctic air coincided with record winter demand. My data cannot distinguish these explanations, but they are worth testing with wind speed and multiple winters of data. The cold-day results are less certain than the warm-day results: the sample is much smaller, and the interaction’s p-value (0.003) may not hold up once autocorrelation is accounted for.</p>
+<p>Overall, humidity is not just associated with higher or lower demand. It is associated with how strongly demand responds to temperature, in opposite directions in summer and winter: humid air is associated with a steeper response to summer heat, while dry air is associated with a steeper response to winter cold. Because these data are observational, these are associations; interpreting them causally relies on the assumptions in the DAG. Extending this analysis to all hours of the day, multiple years, more weather stations, and a time-series model would show whether these patterns hold and how large they are once autocorrelation is handled properly.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li><strong>Autocorrelation.</strong> Temperature and demand are autocorrelated: a hot day is usually followed by another hot day, and the same is true for demand. This makes the standard errors, and therefore the p-values, smaller than they should be. A time-series model, or standard errors that account for this correlation, would give more reliable p-values.</li>
+<li><strong>Weather is measured at four airports.</strong> Averaging IAH, DFW, SAT, and AUS approximates conditions in major cities, but it misses West Texas, the Rio Grande Valley, and other local variation. A population-weighted average over more stations would be better, or looking at each station individually.</li>
+<li><strong>One hour per day.</strong> Using only the hour ending 5 PM controls for time of day, but it gets rid of the other 23 hours and may miss the actual daily peak, which in summer often falls a little later.</li>
+<li><strong>No direct season effect.</strong> I assumed season affects demand only through the weather. If lighting, holidays, school calendars, or load growth within 2025 also matter, part of what I attribute to temperature and dew point may actually be a seasonal effect.</li>
+<li><strong>Remaining confounding variables.</strong> Cloud cover and wind affect both the weather variables and demand (through rooftop solar, lighting, and heat loss from buildings) and are not in the model.</li>
+<li><strong>Linear model.</strong> Within each temperature range I assume straight-line relationships. If demand curves upward at the most extreme temperatures, a linear model will underpredict the highest peaks.</li>
+<li><strong>Cold-day sample size.</strong> There are relatively few afternoons below 65 °F, so the cold-day estimates are imprecise and sensitive to a few cold snaps.</li>
+<li><strong>One year of data.</strong> Results from 2025 may not generalize to years with different extremes.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Auffhammer, M., Baylis, P., &amp; Hausman, C. H. (2017). Climate change is projected to have severe impacts on the frequency and intensity of peak electricity demand across the United States. <em>Proceedings of the National Academy of Sciences, 114</em>(8), 1886–1891. <a href="https://doi.org/10.1073/pnas.1613193114" class="uri">https://doi.org/10.1073/pnas.1613193114</a></p>
+<p>Maia-Silva, D., Kumar, R., &amp; Nateghi, R. (2020). The critical role of humidity in modeling summer electricity demand across the United States. <em>Nature Communications, 11</em>, 1686. <a href="https://doi.org/10.1038/s41467-020-15393-8" class="uri">https://doi.org/10.1038/s41467-020-15393-8</a></p>
+<p>Salmon, M. (2024). <em>riem: Accesses Weather Data from the Iowa Environment Mesonet</em> [R package]. <a href="https://CRAN.R-project.org/package=riem" class="uri">https://CRAN.R-project.org/package=riem</a></p>
+<p>U.S. Energy Information Administration. (2025). <em>Hourly Electric Grid Monitor (EIA-930)</em> [Data set]. <a href="https://www.eia.gov/electricity/gridmonitor/" class="uri">https://www.eia.gov/electricity/gridmonitor/</a></p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
